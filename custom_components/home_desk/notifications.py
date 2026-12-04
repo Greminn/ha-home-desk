@@ -15,7 +15,19 @@ _LOGGER = logging.getLogger(__name__)
 _EXCLUDED_SERVICES = {"notify", "send_message", "persistent_notification"}
 
 
-def _notification(ticket: dict[str, Any]) -> dict[str, Any]:
+def _instance_name(hass: HomeAssistant) -> str:
+    """Identify the sending home, falling back to its home zone."""
+    name = getattr(hass.config, "location_name", None)
+    if isinstance(name, str) and name.strip() and name.strip().casefold() != "home assistant":
+        return name.strip()
+    home = hass.states.get("zone.home")
+    zone_name = home.attributes.get("friendly_name") if home else None
+    if isinstance(zone_name, str) and zone_name.strip():
+        return zone_name.strip()
+    return "Home Assistant"
+
+
+def _notification(ticket: dict[str, Any], instance_name: str) -> dict[str, Any]:
     """Use the same title, body and mobile data as the existing HA automation."""
     labels = {str(label).lower() for label in ticket.get("labels") or []}
     kind = next((name for label, name in (("bug", "Problem"), ("enhancement", "Suggestion"), ("question", "Question")) if label in labels), "Task")
@@ -23,7 +35,7 @@ def _notification(ticket: dict[str, Any]) -> dict[str, Any]:
     return {
         "title": f"Home Desk · {kind} #{ticket_id}",
         "message": f"{str(ticket.get('title') or 'New ticket').strip()}\n"
-                   f"From: {ticket.get('requester') or 'Unknown requester'}\n"
+                   f"From: {instance_name}\n"
                    f"Priority: {str(ticket.get('priority') or 'normal').title()}",
         "data": {
             "url": "/home-desk",
@@ -51,7 +63,7 @@ async def _send(hass: HomeAssistant, ticket: dict[str, Any]) -> None:
         if choices["new_ticket"]:
             destinations.update(choices["targets"])
 
-    payload = _notification(ticket)
+    payload = _notification(ticket, _instance_name(hass))
     for service in destinations:
         if service in _EXCLUDED_SERVICES or not hass.services.has_service("notify", service):
             continue

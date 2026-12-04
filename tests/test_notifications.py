@@ -57,6 +57,9 @@ class Services:
 
 class Hass:
     def __init__(self):
+        self.config = types.SimpleNamespace(location_name="BigGeek HomeAssistant")
+        self.home_zone = types.SimpleNamespace(attributes={"friendly_name": "BigGeek Home"})
+        self.states = types.SimpleNamespace(get=lambda entity_id: self.home_zone if entity_id == "zone.home" else None)
         self.bus = Bus()
         self.services = Services()
         self.users = [
@@ -90,8 +93,22 @@ async def main():
     domain, service, payload, blocking = hass.services.calls[0]
     assert (domain, service, blocking) == ("notify", "alienx", True)
     assert payload["title"] == "Home Desk · Problem #17"
-    assert payload["message"] == "Camera offline\nFrom: Theo\nPriority: High"
+    assert payload["message"] == "Camera offline\nFrom: BigGeek HomeAssistant\nPriority: High"
     assert payload["data"]["tag"] == "HOME_DESK_17" and payload["data"]["clickAction"] == "/home-desk"
+
+    update = {"ticket_id": 12, "title": "Update available: Tailscale with features", "requester": "Home Assistant", "priority": "high"}
+    update_payload = notifications._notification(update, notifications._instance_name(hass))
+    assert update_payload["title"] == "Home Desk · Task #12"
+    assert update_payload["message"] == "Update available: Tailscale with features\nFrom: BigGeek HomeAssistant\nPriority: High"
+    for missing in (None, "", "   ", "Home Assistant"):
+        hass.config.location_name = missing
+        assert notifications._instance_name(hass) == "BigGeek Home"
+    hass.home_zone = None
+    assert notifications._instance_name(hass) == "Home Assistant"
+    hass.home_zone = types.SimpleNamespace(attributes={"friendly_name": "   "})
+    assert notifications._instance_name(hass) == "Home Assistant"
+    hass.config.location_name = " AlienX HomeAssistant "
+    assert notifications._instance_name(hass) == "AlienX HomeAssistant"
 
     hass.services.calls.clear()
     PREFS["admin-2"]["new_ticket"] = False
