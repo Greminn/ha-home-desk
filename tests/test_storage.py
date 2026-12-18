@@ -512,6 +512,15 @@ async def main():
     assert (await s.async_get_ticket(hass2, g["id"]))["resolution"].startswith("Ignored in Home Assistant")
     assert await grp("a", active=True, ignored=False) == "reopened"
     assert (await s.async_get_ticket(hass2, g["id"]))["status"] == "new"
+    # one issue id raised under two kinds over time (backup: "create", later "upload_agents"): a clear, which carries
+    # no kind, resolves the ticket where it is still active, not the older one that also lists it
+    bk = lambda grp_, **kw: s.async_sync_repair(hass2, domain="backup", issue_id="auto_failed", group=grp_, title=grp_, member="auto_failed", **kw)
+    assert await bk("auto_failed_create", active=True) == "created"
+    assert await s.async_sync_repair(hass2, domain="backup", issue_id="auto_failed", active=False) == "resolved"
+    assert await bk("auto_failed_upload", active=True) == "created"
+    up = next(x for x in (await s.async_list_tickets(hass2, status="all"))["tickets"] if x["source_key"] == "repair:backup:auto_failed_upload")
+    assert await s.async_sync_repair(hass2, domain="backup", issue_id="auto_failed", active=False) == "resolved"
+    assert (await s.async_get_ticket(hass2, up["id"]))["status"] == "resolved", "the clear reached the ticket it is active on"
     # with "close straight away", a repair that clears is closed as well as resolved
     await s.async_save_settings(hass2, {"auto_close": "immediately"})
     assert await s.async_sync_repair(hass2, domain="x", issue_id="y", active=False) == "resolved"
