@@ -1467,7 +1467,11 @@ def _find_by_member(data: dict[str, Any], domain: str, issue_id: str) -> dict[st
     """The ticket that stands for this repair as one of several of its kind. A repair that has cleared is no longer in Home
     Assistant's registry, so nothing there says which kind it was: the ticket's own list of members does."""
     mk = _member_key(domain, issue_id)
-    return next((t for t in data["tickets"].values() if mk in (t.get("repair_members") or {})), None)
+    holders = [t for t in data["tickets"].values() if mk in (t.get("repair_members") or {})]
+    # One issue id can be raised under different translation keys over time (backup's automatic_backup_failed is
+    # "create" one day and "upload_agents" the next), so several group tickets can list the same member. A clear
+    # belongs to the ticket where that member is still active, not to whichever ticket happens to come first.
+    return next((t for t in holders if t["repair_members"][mk]["active"]), holders[0] if holders else None)
 
 
 def _members_of(ticket: dict[str, Any]) -> dict[str, dict[str, Any]]:
