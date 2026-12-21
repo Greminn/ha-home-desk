@@ -6,6 +6,10 @@ Agents: call `home_desk.get_changelog` (optionally with `since` set to the last 
 
 ## [Unreleased]
 
+### Added
+- **Tickets for updates (off by default).** Switch on *Tickets for updates* in Settings and every pending Home Assistant update gets one ticket: its category, the installed and available versions, highlights from the release notes and a link to the full notes. It resolves itself once the update is installed or cleared. Home Desk never installs anything, and the highlights are not a verdict on whether an update is safe.
+- **Notifications for new tickets (off by default).** Each administrator can pick notify services in Settings and switch on *New ticket*. A new ticket then sends one notification per chosen service, with its kind, number, title, priority and the name of the home it came from.
+
 ### Fixed
 - **A repair that cleared could leave its ticket open, again after every restart.** Home Assistant sometimes raises the same repair under a different kind (the backup integration's "automatic backup failed" is a *create* problem one day and an *upload* problem the next), so two tickets could list it. When it cleared, Home Desk looked it up on the first ticket that listed it, usually an older resolved one, and the open ticket was never resolved. A clear now goes to the ticket where the repair is still active. **Action:** none: a ticket left open this way resolves at the next restart.
 
