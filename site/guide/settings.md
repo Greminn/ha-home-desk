@@ -10,6 +10,7 @@ The cog in the Home Desk header opens Settings. Administrators only. Changes sav
 |---|---|---|
 | **Tickets** | **Close resolved tickets** | The delay before a resolved ticket closes. |
 | | **Tickets from Repairs** | Opens a ticket for each Home Assistant Repair. See [Repairs](/guide/repairs). |
+| | **Tickets from Updates** | Off by default. Opens and reconciles tickets for available `update.*` entities; it never installs updates. When enabled, Home Desk adds the Apps, Dashboards, and Integrations categories if missing, preserving existing categories. Update tickets receive the Update label. |
 | | **Include Ignored Repairs** | Also opens a Low priority ticket for repairs you have ignored in Home Assistant. Off by default. See [Repairs](/guide/repairs). |
 | **Voice messages** | **Write out voice messages** and **Speech-to-text** | Transcribes household voice messages, with the speech-to-text engine you choose. See [Household Reports](/guide/household-reports). |
 | **AI** | **Use AI** | The master switch, on by default. Off hides every AI control and setting (the AI Action control, the **Queued for AI** tab and tile, and the cards below), and Home Desk refuses Review, assigning a ticket to an AI agent and anything an AI agent sends it. Turning it off asks first, because it also takes every ticket off the AI queue and ends any run in progress; turning it back on does not put them back. |
@@ -33,5 +34,5 @@ If you edit the instructions, your text is kept even when a new version of Home 
 **Keyboard Shortcuts** lists every key. **About** shows the version and links to the release notes, this documentation, the issue tracker and the repository, and to the author's page for anyone who wants to say thanks.
 
 ::: info Notifications
-Each manager's notification options are stored, but nothing sends yet, so they are hidden. Use an [automation](/guide/events) for now.
+Each administrator can turn on notifications for every new ticket and choose one or more Home Assistant notify services. Notifications are off by default. If an existing automation also sends new-ticket alerts, turn it off before enabling this option to avoid duplicates.
 :::

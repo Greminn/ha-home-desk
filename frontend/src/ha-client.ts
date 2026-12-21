@@ -76,6 +76,7 @@ export class HaClient {
         auto_close: "7d",
         agent: "",
         repairs: true,
+        updates: false,
         repairs_ignored: false,
         stt: "",
         transcribe: true,
@@ -88,7 +89,7 @@ export class HaClient {
         agent_prompt: "",
         agent_prompt_default: "",
         agent_prompt_fixed: "",
-        notify: { targets: [], new_ticket: true, comment: true, resolved: false },
+        notify: { targets: [], new_ticket: false, comment: false, resolved: false },
       };
     }
   }

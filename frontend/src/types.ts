@@ -212,6 +212,8 @@ export interface HomeDeskSettings {
   agent_user: string;
   /** Raise a ticket for each Home Assistant Repair. */
   repairs: boolean;
+  /** Raise and reconcile tickets for available Home Assistant update entities. */
+  updates: boolean;
   /** Also open tickets for repairs that are ignored in Home Assistant. */
   repairs_ignored: boolean;
   /** The speech-to-text engine (an stt entity id) for voice messages; empty to use the Assist default. */
@@ -231,7 +233,7 @@ export interface HomeDeskSettings {
   agent_prompt_outdated?: boolean;
   agent_prompt_fixed: string;
   notify: {
-    /** Notify services to send to, e.g. "mobile_app_simons_iphone" or "persistent_notification". */
+    /** Explicit notify services to send to, e.g. "mobile_app_simons_iphone". */
     targets: string[];
     new_ticket: boolean;
     comment: boolean;
